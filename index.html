@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>🍃 Calculadora de Emissao de CO2</title>
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <header class="calculator__header">
+      <h1 class="calculator__title">🍃 Calculadora de Emissao de CO2</h1>
+      <p class="calculator__subtitle">Calcule estimativas de emissões de CO2 para viagens entre cidades.</p>
+    </header>
+
+    <main class="calculator__main">
+      <form id="calculator-form" class="calculator__form" novalidate>
+        <fieldset class="calculator__fieldset">
+          <legend class="calculator__legend">Trajeto</legend>
+
+          <label class="calculator__label" for="origin">Origem</label>
+          <input class="calculator__input" id="origin" name="origin" list="cities-list" autocomplete="off" />
+
+          <label class="calculator__label" for="destination">Destino</label>
+          <input class="calculator__input" id="destination" name="destination" list="cities-list" autocomplete="off" />
+
+          <datalist id="cities-list"></datalist>
+
+          <label class="calculator__label" for="distance">Distância (km)</label>
+          <input class="calculator__input calculator__input--readonly" id="distance" name="distance" type="number" readonly />
+          <p class="calculator__helper">A distancia sera preenchida automaticamente</p>
+
+          <div class="calculator__checkbox">
+            <input id="manual-distance" class="calculator__checkbox-input" type="checkbox" />
+            <label class="calculator__checkbox-label" for="manual-distance">inserir distancia manualmente</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="calculator__fieldset">
+          <legend class="calculator__legend">Modo de Transporte</legend>
+
+          <div class="calculator__transport-grid">
+            <label class="calculator__transport-item">
+              <input type="radio" name="transport" value="bycicle" />
+              <span class="calculator__transport-emoji">🚲</span>
+              <span class="calculator__transport-label">Bicicleta</span>
+            </label>
+
+            <label class="calculator__transport-item">
+              <input type="radio" name="transport" value="car" />
+              <span class="calculator__transport-emoji">🚗</span>
+              <span class="calculator__transport-label">Carro</span>
+            </label>
+
+            <label class="calculator__transport-item">
+              <input type="radio" name="transport" value="bus" />
+              <span class="calculator__transport-emoji">🚌</span>
+              <span class="calculator__transport-label">Ônibus</span>
+            </label>
+
+            <label class="calculator__transport-item">
+              <input type="radio" name="transport" value="truck" />
+              <span class="calculator__transport-emoji">🚚</span>
+              <span class="calculator__transport-label">Caminhão</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="calculator__actions">
+          <button type="submit" class="calculator__button">Calcular Emissao</button>
+        </div>
+      </form>
+
+      <!-- Resultado Principal do Cálculo -->
+      <section id="results" class="calculator__results hidden" aria-hidden="true">
+        <h2 class="calculator__results-title">Resultado da Emissão</h2>
+        
+        <div class="calculator__results-info">
+          <div class="calculator__result-item">
+            <p class="calculator__result-label">Trajeto</p>
+            <p class="calculator__result-value" id="results-route"></p>
+          </div>
+          
+          <div class="calculator__result-item">
+            <p class="calculator__result-label">Modo de Transporte</p>
+            <p class="calculator__result-value" id="results-transport"></p>
+          </div>
+          
+          <div class="calculator__result-item">
+            <p class="calculator__result-label">Distância</p>
+            <p class="calculator__result-value" id="results-distance"></p>
+          </div>
+        </div>
+
+        <div class="calculator__result-emission">
+          <p class="calculator__result-label">Emissão Total de CO2</p>
+          <p class="calculator__result-value calculator__result-value--large" id="results-emission"></p>
+        </div>
+
+        <div class="calculator__result-economy">
+          <p class="calculator__result-label">Economia vs Modo Mais Poluente</p>
+          <p class="calculator__result-value" id="results-economy"></p>
+        </div>
+      </section>
+
+      <!-- Comparação Entre Modos de Transporte -->
+      <section id="comparison" class="calculator__comparison hidden" aria-hidden="true">
+        <h2 class="calculator__comparison-title">Comparação de Modos de Transporte</h2>
+        
+        <p class="calculator__comparison-description">
+          Ranking de impacto ambiental para a mesma distância:
+        </p>
+
+        <div class="calculator__comparison-table-wrapper">
+          <table class="calculator__comparison-table">
+            <thead>
+              <tr>
+                <th scope="col">Modo</th>
+                <th scope="col">Emissão</th>
+                <th scope="col">Diferença</th>
+                <th scope="col">Economia</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-table-body">
+              <!-- Preenchido dinamicamente por ui.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <p class="calculator__comparison-note">
+          <strong>Baseline:</strong> Modo com maior emissão de CO2.
+        </p>
+      </section>
+
+      <!-- Créditos de Carbono -->
+      <section id="carbon-credits" class="calculator__carbon-credits hidden" aria-hidden="true">
+        <h2 class="calculator__carbon-credits-title">Créditos de Carbono Necessários</h2>
+
+        <div class="calculator__credits-info">
+          <div class="calculator__credits-item">
+            <p class="calculator__credits-label">Emissão Total</p>
+            <p class="calculator__credits-value" id="credits-total-emission"></p>
+          </div>
+
+          <div class="calculator__credits-item">
+            <p class="calculator__credits-label">Quantidade de Créditos</p>
+            <p class="calculator__credits-value" id="credits-quantity"></p>
+          </div>
+        </div>
+
+        <div class="calculator__credits-pricing">
+          <p class="calculator__credits-label">Preço Estimado (Mercado Voluntário)</p>
+          
+          <div class="calculator__credits-price-range">
+            <div class="calculator__credits-price-item">
+              <span class="calculator__credits-price-label">Mínimo</span>
+              <p class="calculator__credits-price-value" id="credits-price-min"></p>
+            </div>
+
+            <div class="calculator__credits-price-item">
+              <span class="calculator__credits-price-label">Médio</span>
+              <p class="calculator__credits-price-value" id="credits-price-avg"></p>
+            </div>
+
+            <div class="calculator__credits-price-item">
+              <span class="calculator__credits-price-label">Máximo</span>
+              <p class="calculator__credits-price-value" id="credits-price-max"></p>
+            </div>
+          </div>
+        </div>
+
+        <p class="calculator__credits-note">
+          Valores de referência do mercado voluntário de carbono. Consulte plataformas certificadas para transações reais.
+        </p>
+      </section>
+    </main>
+
+    <footer class="calculator__footer">
+      <p class="calculator__credits">Desenvolvido para DIO | Projeto GitHub Copilot</p>
+    </footer>
+
+    <script src="js/routes-data.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/calculator.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

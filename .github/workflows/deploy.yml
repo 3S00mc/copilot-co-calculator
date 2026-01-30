@@ -1,0 +1,47 @@
+name: "Deploy to GitHub Pages"
+
+# Trigger on push to main and allow manual dispatch
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch: {}
+
+# Minimal required permissions for Pages deployment
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    # Use the built-in github-pages environment and surface the page URL
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      # 1) Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2) Configure GitHub Pages (register deployment target)
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v4
+
+      # 3) Upload the site artifact (root of repo)
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Path to publish (repository root)
+          path: ./
+
+      # 4) Deploy to GitHub Pages and capture deployment output
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
